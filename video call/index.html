@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Call - Enhanced Security with Face Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #loginContainer {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        #videoCallContainer {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #555;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .google-btn:hover {
+            background: #f8f9fa;
+            border-color: #c0c0c0;
+        }
+
+        .google-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .divider span {
+            padding: 0 15px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .user-info {
+            display: none;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 20px;
+            border-radius: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .liveness-indicator {
+            display: none;
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: rgba(76, 175, 80, 0.95);
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            font-size: 13px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .liveness-indicator.warning {
+            background: rgba(255, 152, 0, 0.95);
+        }
+
+        .liveness-indicator.danger {
+            background: rgba(244, 67, 54, 0.95);
+        }
+
+        /* Face Verification Indicator */
+        .verification-indicator {
+            display: none;
+            position: absolute;
+            top: 140px;
+            right: 20px;
+            background: rgba(33, 150, 243, 0.95);
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            font-size: 13px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .verification-indicator.verified {
+            background: rgba(76, 175, 80, 0.95);
+        }
+
+        .verification-indicator.warning {
+            background: rgba(255, 152, 0, 0.95);
+        }
+
+        .verification-indicator.mismatch {
+            background: rgba(244, 67, 54, 0.95);
+        }
+
+        .confidence-score {
+            display: none;
+            position: absolute;
+            top: 200px;
+            right: 20px;
+            background: rgba(33, 33, 33, 0.9);
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            font-size: 12px;
+            color: white;
+            min-width: 200px;
+        }
+
+        .confidence-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            transition: width 0.3s, background 0.3s;
+            border-radius: 3px;
+        }
+
+        .confidence-fill.low {
+            background: linear-gradient(90deg, #f44336, #ff5722);
+        }
+
+        .confidence-fill.medium {
+            background: linear-gradient(90deg, #ff9800, #ffc107);
+        }
+
+        #livenessCanvas {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        /* Face Capture Modal */
+        .face-capture-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .capture-container {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .capture-container h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .capture-container p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        #captureVideo {
+            width: 100%;
+            max-width: 480px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            transform: scaleX(-1);
+        }
+
+        #captureCanvas {
+            display: none;
+        }
+
+        .capture-status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .capture-status.loading {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .capture-status.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .capture-status.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .capture-progress {
+            width: 100%;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .capture-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .kicked-overlay, .banned-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 450px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .message-box h2 {
+            color: #d32f2f;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .message-box p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .violation-info {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ff9800;
+        }
+
+        .violation-info strong {
+            color: #e65100;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .message-box button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .message-box button:hover {
+            transform: translateY(-2px);
+        }
+
+        .ban-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .warning-banner {
+            background: #fff3e0;
+            padding: 12px 20px;
+            text-align: center;
+            border-bottom: 2px solid #ff9800;
+            color: #e65100;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* ============================================
+           ADMIN PANEL STYLES
+           ============================================ */
+
+        .admin-trigger {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 9999;
+            transition: all 0.3s;
+            color: white;
+            font-size: 24px;
+        }
+
+        .admin-trigger:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: scale(1.1);
+        }
+
+        .admin-login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .admin-login-box h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .admin-login-box .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 10002;
+            overflow: hidden;
+        }
+
+        .admin-panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-panel-header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .admin-close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: background 0.3s;
+        }
+
+        .admin-close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .admin-panel-content {
+            padding: 30px;
+            max-height: calc(80vh - 80px);
+            overflow-y: auto;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .banned-users-list {
+            margin-top: 20px;
+        }
+
+        .banned-user-card {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .banned-user-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .banned-user-card.temp-ban {
+            border-color: #ff9800;
+            background: #fff3e0;
+        }
+
+        .user-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .device-id {
+            font-family: monospace;
+            color: #666;
+            font-size: 12px;
+            background: #f5f5f5;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .ban-badge {
+            background: #d32f2f;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .ban-badge.temp {
+            background: #ff9800;
+        }
+
+        .user-card-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item .label {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .info-item .value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .user-card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .admin-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .admin-btn.unban {
+            background: #4caf50;
+            color: white;
+        }
+
+        .admin-btn.unban:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .admin-btn.reset {
+            background: #ff9800;
+            color: white;
+        }
+
+        .admin-btn.reset:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+        }
+
+        .admin-btn.temp-ban {
+            background: #2196f3;
+            color: white;
+        }
+
+        .admin-btn.temp-ban:hover {
+            background: #1976d2;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .admin-logout {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .admin-logout button {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .admin-logout button:hover {
+            background: #b71c1c;
+            transform: translateY(-2px);
+        }
+
+        .admin-link {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #999;
+        }
+
+        .admin-link a {
+            color: #667eea;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .admin-link a:hover {
+            text-decoration: underline;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="loginContainer">
+        <div class="logo">VC</div>
+        <h1>Welcome</h1>
+        <p class="subtitle">Sign in to start your video call</p>
+
+        <button class="google-btn" onclick="googleLogin()">
+            <svg class="google-icon" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            Continue with Google
+        </button>
+
+        <div class="divider">
+            <span>or</span>
+        </div>
+
+        <div class="input-group">
+            <label for="nameInput">Your Name</label>
+            <input type="text" id="nameInput" placeholder="Enter your name" />
+            <div class="error" id="nameError">Please enter your name</div>
+        </div>
+
+        <button class="login-btn" id="joinBtn" onclick="manualLogin()">Join Video Call</button>
+
+        <div class="admin-link">
+            <a onclick="showAdminLogin()">Admin Login</a>
+        </div>
+    </div>
+
+    <!-- Face Capture Modal -->
+    <div class="face-capture-modal" id="faceCaptureModal">
+        <div class="capture-container">
+            <h2>🔐 Face Verification</h2>
+            <p>Please look directly at the camera. We'll capture your face for identity verification during the call.</p>
+            
+            <div class="capture-status loading" id="captureStatus">
+                Initializing camera...
+            </div>
+
+            <div class="capture-progress">
+                <div class="capture-progress-bar" id="captureProgressBar"></div>
+            </div>
+
+            <video id="captureVideo" autoplay playsinline></video>
+            <canvas id="captureCanvas"></canvas>
+
+            <div id="captureInstructions" style="color: #666; font-size: 13px; margin-top: 10px;">
+                Position your face in the center of the frame
+            </div>
+        </div>
+    </div>
+
+    <div class="user-info" id="userInfo"></div>
+    
+    <div class="liveness-indicator" id="livenessIndicator">
+        🟢 Live Detection Active
+    </div>
+
+    <div class="verification-indicator" id="verificationIndicator">
+        🔒 Identity Verified
+    </div>
+
+    <div class="confidence-score" id="confidenceScore">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Liveness</span>
+            <span id="confidenceValue">100%</span>
+        </div>
+        <div class="confidence-bar">
+            <div class="confidence-fill" id="confidenceFill" style="width: 100%"></div>
+        </div>
+        <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <span>Identity</span>
+            <span id="identityValue">100%</span>
+        </div>
+        <div class="confidence-bar">
+            <div class="confidence-fill" id="identityFill" style="width: 100%"></div>
+        </div>
+        <div style="margin-top: 8px; font-size: 11px; opacity: 0.7;" id="confidenceDetails">
+            All checks passing
+        </div>
+    </div>
+
+    <canvas id="livenessCanvas"></canvas>
+    <div id="videoCallContainer"></div>
+
+    <div class="kicked-overlay" id="kickedOverlay">
+        <div class="message-box">
+            <h2>⚠️ Removed from Call</h2>
+            <p id="kickReason">You have been removed from the video call due to suspicious activity.</p>
+            <div class="violation-info">
+                <strong>⚡ Violation Recorded</strong>
+                <p style="margin: 0; font-size: 13px;">This incident has been logged. Multiple violations across sessions may result in a permanent ban.</p>
+            </div>
+            <button onclick="location.reload()">Return to Login</button>
+        </div>
+    </div>
+
+    <div class="banned-overlay" id="bannedOverlay">
+        <div class="message-box">
+            <div class="ban-icon">🚫</div>
+            <h2>Account Permanently Banned</h2>
+            <p>Your access to this video calling service has been permanently revoked due to repeated violations.</p>
+            <div class="violation-info">
+                <strong>Ban Details</strong>
+                <p style="margin: 0; font-size: 13px;" id="banDetails">
+                    You have been detected using fake video feeds in <span id="violationCount">3</span> different sessions.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         ADMIN LOGIN MODAL
+         ============================================ -->
+    <div class="admin-login-modal" id="adminLoginModal">
+        <div class="admin-login-box">
+            <div class="logo">🔐</div>
+            <h2>Admin Login</h2>
+            <p class="subtitle">Enter admin credentials to access control panel</p>
+            
+            <div class="input-group">
+                <label for="adminPassword">Admin Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter password" />
+                <div class="error" id="adminError">Invalid password</div>
+            </div>
+
+            <button class="login-btn" onclick="adminLogin()">Login</button>
+            <button class="login-btn" onclick="closeAdminLogin()" style="margin-top: 10px; background: #999;">Cancel</button>
+        </div>
+    </div>
+
+    <!-- ============================================
+         ADMIN PANEL
+         ============================================ -->
+    <div class="admin-trigger" id="adminTrigger" onclick="showAdminLogin()" style="display: none;">
+        🔧
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-panel-header">
+            <h2>🛡️ Admin Control Panel</h2>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button class="admin-close-btn" onclick="refreshAdminPanel()" title="Refresh">🔄</button>
+                <button class="admin-close-btn" onclick="closeAdminPanel()">×</button>
+            </div>
+        </div>
+        <div class="admin-panel-content">
+            <div class="success-message" id="adminSuccessMessage"></div>
+            
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="number" id="totalBansCount">0</div>
+                    <div class="label">Total Banned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="permanentBansCount">0</div>
+                    <div class="label">Permanent Bans</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="tempBansCount">0</div>
+                    <div class="label">Temporary Bans</div>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 20px; color: #333;">Banned Users</h3>
+            
+            <!-- Debug Tools Section -->
+            <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <details>
+                    <summary style="cursor: pointer; font-weight: 600; color: #667eea;">
+                        🔧 View All Devices & Violations (Table View)
+                    </summary>
+                    <div style="margin-top: 15px;">
+                        <button class="admin-btn unban" onclick="viewAllData()" style="width: 100%; margin-bottom: 10px;">
+                            📊 Show Complete Violations Table with Unban Options
+                        </button>
+                        <button class="admin-btn temp-ban" onclick="viewViolationDetails()" style="width: 100%; margin-bottom: 10px;">
+                            📋 Show Detailed View with Manual Ban Options
+                        </button>
+                        <button class="admin-btn reset" onclick="viewRawData()" style="width: 100%; margin-bottom: 10px;">
+                            📄 View Raw JSON Data (For Developers)
+                        </button>
+                        <div id="debugOutput" style="margin-top: 10px; font-size: 12px; background: white; padding: 10px; border-radius: 4px; max-height: 500px; overflow-y: auto; display: none;"></div>
+                    </div>
+                </details>
+            </div>
+            
+            <div class="banned-users-list" id="bannedUsersList">
+                <!-- Dynamically populated -->
+            </div>
+
+            <div class="admin-logout">
+                <button onclick="adminLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface"></script>
+    <!-- Face-api.js for face recognition -->
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+    <script>
+        // ============================================
+        // FACE VERIFICATION MANAGER - FIXED VERSION
+        // ============================================
+        
+        class FaceVerificationManager {
+            constructor() {
+                this.referenceDescriptor = null; // Stored face embedding from login
+                this.isInitialized = false;
+                this.isActive = false;
+                this.verificationInterval = null;
+                this.verificationFrequency = 4000; // Check every 4 seconds (less frequent)
+                
+                // FIXED: Much more lenient thresholds
+                // These thresholds work with the SIMILARITY score (0-1), not raw distance
+                this.similarityThreshold = 0.35; // Below this = definite mismatch (was 0.45)
+                this.warningThreshold = 0.50; // Below this = warning (was 0.60)
+                this.strongMatchThreshold = 0.65; // Above this = strong match (was 0.75)
+                
+                this.mismatchCount = 0;
+                this.maxMismatches = 8; // Allow 8 consecutive mismatches before kick (was 5)
+                this.consecutiveMatches = 0;
+                
+                this.currentSimilarity = 1.0;
+                this.similarityHistory = [];
+                this.maxHistoryLength = 20; // Longer history for better smoothing
+                
+                this.video = null;
+                this.canvas = document.createElement('canvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                // Performance optimization
+                this.lastVerificationTime = 0;
+                this.minVerificationInterval = 3500; // Minimum 3.5 seconds between checks
+                
+                // Grace period after join
+                this.gracePeriod = 15000; // 15 seconds grace period (was 10)
+                this.startTime = null;
+                
+                console.log('Face Verification Thresholds:', {
+                    mismatch: this.similarityThreshold,
+                    warning: this.warningThreshold,
+                    strong: this.strongMatchThreshold,
+                    maxMismatches: this.maxMismatches,
+                    gracePeriod: this.gracePeriod / 1000 + 's'
+                });
+            }
+
+            async initialize() {
+                try {
+                    console.log('Loading face-api.js models...');
+                    
+                    // Load only the necessary models for face recognition
+                    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+                    
+                    await Promise.all([
+                        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+                        faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
+                        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+                    ]);
+                    
+                    console.log('Face-api.js models loaded successfully');
+                    this.isInitialized = true;
+                    return true;
+                } catch (error) {
+                    console.error('Failed to initialize face-api.js:', error);
+                    return false;
+                }
+            }
+
+            async captureFaceFromLogin(videoElement) {
+                if (!this.isInitialized) {
+                    throw new Error('FaceVerificationManager not initialized');
+                }
+
+                console.log('Capturing reference face from login...');
+                
+                // Use TinyFaceDetector for faster detection
+                const options = new faceapi.TinyFaceDetectorOptions({
+                    inputSize: 224, // Smaller for faster processing
+                    scoreThreshold: 0.5
+                });
+
+                try {
+                    // Detect face with landmarks and descriptor
+                    const detection = await faceapi
+                        .detectSingleFace(videoElement, options)
+                        .withFaceLandmarks(true)
+                        .withFaceDescriptor();
+
+                    if (!detection) {
+                        throw new Error('No face detected. Please position your face clearly in the camera.');
+                    }
+
+                    // Store the 128-dimensional face descriptor
+                    this.referenceDescriptor = detection.descriptor;
+                    
+                    console.log('Reference face captured successfully');
+                    console.log('Face descriptor dimensions:', this.referenceDescriptor.length);
+                    
+                    return {
+                        success: true,
+                        descriptor: this.referenceDescriptor,
+                        detection: detection
+                    };
+                } catch (error) {
+                    console.error('Error capturing face:', error);
+                    throw error;
+                }
+            }
+
+            startVerification(videoElement) {
+                if (!this.isInitialized || !this.referenceDescriptor) {
+                    console.error('Cannot start verification: not initialized or no reference face');
+                    return false;
+                }
+
+                this.video = videoElement;
+                this.isActive = true;
+                this.mismatchCount = 0;
+                this.consecutiveMatches = 0;
+                this.startTime = Date.now(); // Track when verification started
+                
+                console.log('Starting continuous face verification...');
+                console.log(`Thresholds: Mismatch < ${this.similarityThreshold}, Warning < ${this.warningThreshold}, Strong > ${this.strongMatchThreshold}`);
+                
+                // Show verification indicator
+                const indicator = document.getElementById('verificationIndicator');
+                if (indicator) {
+                    indicator.style.display = 'block';
+                }
+
+                // Start verification loop
+                this.verificationInterval = setInterval(() => {
+                    this.verifyIdentity();
+                }, this.verificationFrequency);
+
+                // Run first check after 3 seconds
+                setTimeout(() => this.verifyIdentity(), 3000);
+
+                return true;
+            }
+
+            stopVerification() {
+                this.isActive = false;
+                if (this.verificationInterval) {
+                    clearInterval(this.verificationInterval);
+                    this.verificationInterval = null;
+                }
+                console.log('Face verification stopped');
+            }
+
+            async verifyIdentity() {
+                if (!this.isActive || !this.video) return;
+
+                // Grace period check
+                const timeSinceStart = Date.now() - (this.startTime || 0);
+                if (timeSinceStart < this.gracePeriod) {
+                    console.log(`Grace period: ${Math.ceil((this.gracePeriod - timeSinceStart) / 1000)}s remaining`);
+                    return;
+                }
+
+                // Performance throttling
+                const now = Date.now();
+                if (now - this.lastVerificationTime < this.minVerificationInterval) {
+                    return;
+                }
+                this.lastVerificationTime = now;
+
+                try {
+                    const options = new faceapi.TinyFaceDetectorOptions({
+                        inputSize: 224,
+                        scoreThreshold: 0.5
+                    });
+
+                    const detection = await faceapi
+                        .detectSingleFace(this.video, options)
+                        .withFaceLandmarks(true)
+                        .withFaceDescriptor();
+
+                    if (!detection) {
+                        this.handleNoFaceDetected();
+                        return;
+                    }
+
+                    // Calculate similarity using Euclidean distance
+                    const distance = this.calculateEuclideanDistance(
+                        this.referenceDescriptor,
+                        detection.descriptor
+                    );
+
+                    // Convert distance to similarity score (0-1 range)
+                    const similarity = this.distanceToSimilarity(distance);
+                    
+                    this.currentSimilarity = similarity;
+                    this.similarityHistory.push(similarity);
+                    
+                    if (this.similarityHistory.length > this.maxHistoryLength) {
+                        this.similarityHistory.shift();
+                    }
+
+                    // Calculate smoothed similarity
+                    const smoothedSimilarity = this.getSmoothedSimilarity();
+
+                    console.log(`Identity: ${(smoothedSimilarity * 100).toFixed(1)}% match (distance: ${distance.toFixed(3)}, raw: ${(similarity * 100).toFixed(1)}%)`);
+
+                    this.updateVerificationUI(smoothedSimilarity);
+
+                    // Decision logic with FIXED thresholds
+                    if (smoothedSimilarity < this.similarityThreshold) {
+                        this.handleMismatch(smoothedSimilarity);
+                    } else if (smoothedSimilarity < this.warningThreshold) {
+                        this.handleWarning(smoothedSimilarity);
+                    } else {
+                        this.handleMatch(smoothedSimilarity);
+                    }
+
+                } catch (error) {
+                    console.error('Error during face verification:', error);
+                }
+            }
+
+            calculateEuclideanDistance(descriptor1, descriptor2) {
+                // Calculate Euclidean distance between two face descriptors
+                let sum = 0;
+                for (let i = 0; i < descriptor1.length; i++) {
+                    const diff = descriptor1[i] - descriptor2[i];
+                    sum += diff * diff;
+                }
+                return Math.sqrt(sum);
+            }
+
+            distanceToSimilarity(distance) {
+                // FIXED: More lenient conversion
+                // Using a gentler exponential decay (1.5 instead of 2.5)
+                // This makes the system more forgiving of minor variations
+                const similarity = Math.exp(-distance * 1.5);
+                return Math.max(0, Math.min(1, similarity));
+            }
+
+            getSmoothedSimilarity() {
+                if (this.similarityHistory.length === 0) return 1.0;
+                
+                // Weighted average favoring recent measurements
+                let weightedSum = 0;
+                let weightSum = 0;
+                
+                this.similarityHistory.forEach((score, index) => {
+                    const weight = index + 1; // More recent = higher weight
+                    weightedSum += score * weight;
+                    weightSum += weight;
+                });
+                
+                return weightedSum / weightSum;
+            }
+
+            handleMatch(similarity) {
+                // Reset mismatch counter on good match (more aggressive forgiveness)
+                if (this.mismatchCount > 0) {
+                    this.mismatchCount = Math.max(0, this.mismatchCount - 1); // Decrease by 1 each time
+                }
+                this.consecutiveMatches++;
+
+                const indicator = document.getElementById('verificationIndicator');
+                if (indicator) {
+                    if (similarity >= this.strongMatchThreshold) {
+                        indicator.className = 'verification-indicator verified';
+                        indicator.textContent = '✓ Identity Verified';
+                    } else {
+                        indicator.className = 'verification-indicator verified';
+                        indicator.textContent = '🔒 Identity Confirmed';
+                    }
+                }
+            }
+
+            handleWarning(similarity) {
+                const indicator = document.getElementById('verificationIndicator');
+                if (indicator) {
+                    indicator.className = 'verification-indicator warning';
+                    indicator.textContent = `⚠️ Confidence ${(similarity * 100).toFixed(0)}%`;
+                }
+                
+                // Don't increment mismatch count for warnings - this is key!
+                console.warn(`Identity confidence in warning zone: ${(similarity * 100).toFixed(1)}%`);
+            }
+
+            handleMismatch(similarity) {
+                this.mismatchCount++;
+                this.consecutiveMatches = 0;
+
+                const remaining = this.maxMismatches - this.mismatchCount;
+                
+                console.error(`⚠️ Identity mismatch! Similarity: ${(similarity * 100).toFixed(1)}%, Attempts remaining: ${remaining}`);
+
+                const indicator = document.getElementById('verificationIndicator');
+                if (indicator) {
+                    indicator.className = 'verification-indicator mismatch';
+                    indicator.textContent = `❌ Low Match (${remaining} left)`;
+                }
+
+                if (this.mismatchCount >= this.maxMismatches) {
+                    this.triggerIdentityKick();
+                }
+            }
+
+            handleNoFaceDetected() {
+                console.warn('No face detected during verification');
+                
+                const indicator = document.getElementById('verificationIndicator');
+                if (indicator) {
+                    indicator.className = 'verification-indicator warning';
+                    indicator.textContent = '⚠️ No Face Detected';
+                }
+
+                // Only increment mismatch if no face for extended period
+                // This prevents false positives from temporary occlusions
+                this.consecutiveMatches = 0;
+            }
+
+            updateVerificationUI(similarity) {
+                const identityValue = document.getElementById('identityValue');
+                const identityFill = document.getElementById('identityFill');
+                
+                if (identityValue && identityFill) {
+                    const percentage = Math.round(similarity * 100);
+                    identityValue.textContent = percentage + '%';
+                    identityFill.style.width = percentage + '%';
+                    
+                    if (similarity >= this.strongMatchThreshold) {
+                        identityFill.className = 'confidence-fill';
+                    } else if (similarity >= this.warningThreshold) {
+                        identityFill.className = 'confidence-fill medium';
+                    } else if (similarity >= this.similarityThreshold) {
+                        identityFill.className = 'confidence-fill medium';
+                    } else {
+                        identityFill.className = 'confidence-fill low';
+                    }
+                }
+            }
+
+            triggerIdentityKick() {
+                console.error('🚨 IDENTITY MISMATCH - Kicking user from call');
+                this.stopVerification();
+                
+                // Update kick reason
+                const kickReason = document.getElementById('kickReason');
+                if (kickReason) {
+                    kickReason.textContent = 'Identity mismatch detected after multiple verification attempts. The person in the video does not match the registered user.';
+                }
+
+                // Call the global kick function
+                if (typeof kickUserForIdentityMismatch === 'function') {
+                    kickUserForIdentityMismatch();
+                }
+            }
+
+            getVerificationStatus() {
+                return {
+                    isActive: this.isActive,
+                    currentSimilarity: this.currentSimilarity,
+                    smoothedSimilarity: this.getSmoothedSimilarity(),
+                    mismatchCount: this.mismatchCount,
+                    consecutiveMatches: this.consecutiveMatches,
+                    hasReference: this.referenceDescriptor !== null,
+                    thresholds: {
+                        mismatch: this.similarityThreshold,
+                        warning: this.warningThreshold,
+                        strong: this.strongMatchThreshold
+                    }
+                };
+            }
+        }
+
+        // ============================================
+        // DEVICE FINGERPRINTING & TRACKING
+        // ============================================
+        
+        class DeviceFingerprint {
+            static async generate() {
+                const components = {
+                    userAgent: navigator.userAgent,
+                    language: navigator.language,
+                    platform: navigator.platform,
+                    hardwareConcurrency: navigator.hardwareConcurrency,
+                    deviceMemory: navigator.deviceMemory || 'unknown',
+                    screenResolution: `${screen.width}x${screen.height}`,
+                    colorDepth: screen.colorDepth,
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    canvas: await this.getCanvasFingerprint(),
+                    webgl: this.getWebGLFingerprint(),
+                    audioContext: this.getAudioFingerprint()
+                };
+
+                const fingerprint = JSON.stringify(components);
+                return this.hashString(fingerprint);
+            }
+
+            static async getCanvasFingerprint() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 200;
+                canvas.height = 50;
+                
+                ctx.textBaseline = 'top';
+                ctx.font = '14px Arial';
+                ctx.fillStyle = '#f60';
+                ctx.fillRect(125, 1, 62, 20);
+                ctx.fillStyle = '#069';
+                ctx.fillText('🎨 Canvas Fingerprint', 2, 15);
+                ctx.fillStyle = 'rgba(102, 204, 0, 0.7)';
+                ctx.fillText('Security Check', 4, 17);
+                
+                return canvas.toDataURL();
+            }
+
+            static getWebGLFingerprint() {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                
+                if (!gl) return 'not_supported';
+                
+                const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                return debugInfo ? {
+                    vendor: gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL),
+                    renderer: gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)
+                } : 'limited';
+            }
+
+            static getAudioFingerprint() {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const analyser = audioContext.createAnalyser();
+                    const gainNode = audioContext.createGain();
+                    const scriptProcessor = audioContext.createScriptProcessor(4096, 1, 1);
+                    
+                    gainNode.gain.value = 0;
+                    oscillator.connect(analyser);
+                    analyser.connect(scriptProcessor);
+                    scriptProcessor.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.start(0);
+                    
+                    const fingerprint = analyser.frequencyBinCount + '_' + audioContext.sampleRate;
+                    
+                    oscillator.stop();
+                    audioContext.close();
+                    
+                    return fingerprint;
+                } catch (e) {
+                    return 'not_supported';
+                }
+            }
+
+            static async hashString(str) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(str);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+        }
+
+        class ViolationTracker {
+            constructor() {
+                this.storageKey = 'vc_violations';
+                this.banKey = 'vc_permanent_ban';
+                this.tempBanKey = 'vc_temp_bans';
+                this.maxViolations = 3;
+            }
+
+            async initialize() {
+                this.deviceId = await DeviceFingerprint.generate();
+                this.violations = this.loadViolations();
+                this.tempBans = this.loadTempBans();
+                this.cleanExpiredTempBans();
+                return this.checkBanStatus();
+            }
+
+            loadViolations() {
+                try {
+                    const stored = localStorage.getItem(this.storageKey);
+                    return stored ? JSON.parse(stored) : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            loadTempBans() {
+                try {
+                    const stored = localStorage.getItem(this.tempBanKey);
+                    return stored ? JSON.parse(stored) : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            saveViolations() {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(this.violations));
+                } catch (e) {
+                    console.error('Failed to save violations:', e);
+                }
+            }
+
+            saveTempBans() {
+                try {
+                    localStorage.setItem(this.tempBanKey, JSON.stringify(this.tempBans));
+                } catch (e) {
+                    console.error('Failed to save temp bans:', e);
+                }
+            }
+
+            recordViolation(reason = 'Security violation') {
+                if (!this.violations[this.deviceId]) {
+                    this.violations[this.deviceId] = {
+                        count: 0,
+                        sessions: [],
+                        firstViolation: Date.now()
+                    };
+                }
+
+                this.violations[this.deviceId].count++;
+                this.violations[this.deviceId].sessions.push({
+                    timestamp: Date.now(),
+                    sessionId: this.generateSessionId(),
+                    reason: reason
+                });
+                this.violations[this.deviceId].lastViolation = Date.now();
+
+                this.saveViolations();
+
+                if (this.violations[this.deviceId].count >= this.maxViolations) {
+                    this.applyBan(reason);
+                    return true;
+                }
+
+                return false;
+            }
+
+            applyBan(reason) {
+                const banData = {
+                    deviceId: this.deviceId,
+                    timestamp: Date.now(),
+                    violationCount: this.violations[this.deviceId].count,
+                    reason: reason,
+                    type: 'permanent'
+                };
+
+                try {
+                    localStorage.setItem(this.banKey, JSON.stringify(banData));
+                } catch (e) {
+                    console.error('Failed to apply ban:', e);
+                }
+            }
+
+            checkBanStatus() {
+                if (this.tempBans[this.deviceId]) {
+                    const tempBan = this.tempBans[this.deviceId];
+                    if (Date.now() < tempBan.expiresAt) {
+                        return {
+                            ...tempBan,
+                            type: 'temporary',
+                            remainingTime: tempBan.expiresAt - Date.now()
+                        };
+                    } else {
+                        delete this.tempBans[this.deviceId];
+                        this.saveTempBans();
+                    }
+                }
+
+                try {
+                    const banData = localStorage.getItem(this.banKey);
+                    if (!banData) return false;
+
+                    const ban = JSON.parse(banData);
+                    if (ban.deviceId === this.deviceId) {
+                        return ban;
+                    }
+                    return false;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            getViolationCount() {
+                return this.violations[this.deviceId]?.count || 0;
+            }
+
+            generateSessionId() {
+                return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            cleanExpiredTempBans() {
+                const now = Date.now();
+                let cleaned = false;
+                
+                for (const deviceId in this.tempBans) {
+                    if (this.tempBans[deviceId].expiresAt < now) {
+                        delete this.tempBans[deviceId];
+                        cleaned = true;
+                    }
+                }
+
+                if (cleaned) {
+                    this.saveTempBans();
+                }
+            }
+
+            // ============================================
+            // ADMIN FUNCTIONS
+            // ============================================
+
+            getAllBannedUsers() {
+                const bannedUsers = [];
+                const processedDevices = new Set();
+
+                // Method 1: Get permanent ban from the specific ban key
+                try {
+                    const banData = localStorage.getItem(this.banKey);
+                    if (banData) {
+                        const ban = JSON.parse(banData);
+                        bannedUsers.push({
+                            ...ban,
+                            type: 'permanent'
+                        });
+                        processedDevices.add(ban.deviceId);
+                    }
+                } catch (e) {
+                    console.error('Error loading ban data:', e);
+                }
+
+                // Method 2: Check all violations - if violation count >= maxViolations, they're banned
+                try {
+                    for (const deviceId in this.violations) {
+                        if (!processedDevices.has(deviceId)) {
+                            const violation = this.violations[deviceId];
+                            if (violation.count >= this.maxViolations) {
+                                bannedUsers.push({
+                                    deviceId: deviceId,
+                                    timestamp: violation.lastViolation || violation.firstViolation,
+                                    violationCount: violation.count,
+                                    reason: 'Multiple security violations',
+                                    type: 'permanent'
+                                });
+                                processedDevices.add(deviceId);
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error loading violations:', e);
+                }
+
+                // Method 3: Get temporary bans
+                for (const deviceId in this.tempBans) {
+                    if (!processedDevices.has(deviceId)) {
+                        const tempBan = this.tempBans[deviceId];
+                        if (Date.now() < tempBan.expiresAt) {
+                            bannedUsers.push({
+                                ...tempBan,
+                                type: 'temporary',
+                                remainingTime: tempBan.expiresAt - Date.now()
+                            });
+                            processedDevices.add(deviceId);
+                        }
+                    }
+                }
+
+                return bannedUsers;
+            }
+
+            removeBan(deviceId) {
+                try {
+                    // Remove permanent ban
+                    const banData = localStorage.getItem(this.banKey);
+                    if (banData) {
+                        const ban = JSON.parse(banData);
+                        if (ban.deviceId === deviceId) {
+                            localStorage.removeItem(this.banKey);
+                        }
+                    }
+
+                    // Remove temporary ban
+                    if (this.tempBans[deviceId]) {
+                        delete this.tempBans[deviceId];
+                        this.saveTempBans();
+                    }
+
+                    return true;
+                } catch (e) {
+                    console.error('Failed to remove ban:', e);
+                    return false;
+                }
+            }
+
+            clearViolations(deviceId) {
+                try {
+                    if (this.violations[deviceId]) {
+                        delete this.violations[deviceId];
+                        this.saveViolations();
+                    }
+                    return true;
+                } catch (e) {
+                    console.error('Failed to clear violations:', e);
+                    return false;
+                }
+            }
+
+            resetViolationCount(deviceId) {
+                try {
+                    if (this.violations[deviceId]) {
+                        this.violations[deviceId].count = 0;
+                        this.saveViolations();
+                    }
+                    return true;
+                } catch (e) {
+                    console.error('Failed to reset violation count:', e);
+                    return false;
+                }
+            }
+
+            applyTempBan(deviceId, durationHours = 24) {
+                const tempBanData = {
+                    deviceId: deviceId,
+                    timestamp: Date.now(),
+                    expiresAt: Date.now() + (durationHours * 60 * 60 * 1000),
+                    duration: durationHours,
+                    reason: 'Temporary ban by admin',
+                    violationCount: this.violations[deviceId]?.count || 0
+                };
+
+                this.tempBans[deviceId] = tempBanData;
+                this.saveTempBans();
+                return true;
+            }
+        }
+
+        // ============================================
+        // ADMIN MANAGER CLASS
+        // ============================================
+        
+        class AdminManager {
+            constructor() {
+                this.sessionKey = 'vc_admin_session';
+                this.sessionTimeout = 3600000; // 1 hour
+                
+                // SECURITY NOTE: In production, password verification should be done server-side.
+                // The password is hashed using SHA-256 to avoid storing it in plain text.
+                this.passwordHash = '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8'; // "password" in SHA-256
+            }
+
+            async initialize() {
+                const session = this.getSession();
+                if (session && this.isSessionValid(session)) {
+                    return true;
+                }
+                return false;
+            }
+
+            async hashPassword(password) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(password);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            async verifyPassword(password) {
+                const hash = await this.hashPassword(password);
+                return hash === this.passwordHash;
+            }
+
+            createSession() {
+                const session = {
+                    timestamp: Date.now(),
+                    token: this.generateToken()
+                };
+                try {
+                    sessionStorage.setItem(this.sessionKey, JSON.stringify(session));
+                    return true;
+                } catch (e) {
+                    console.error('Failed to create admin session:', e);
+                    return false;
+                }
+            }
+
+            getSession() {
+                try {
+                    const session = sessionStorage.getItem(this.sessionKey);
+                    return session ? JSON.parse(session) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            isSessionValid(session) {
+                if (!session || !session.timestamp || !session.token) {
+                    return false;
+                }
+                const now = Date.now();
+                return (now - session.timestamp) < this.sessionTimeout;
+            }
+
+            destroySession() {
+                try {
+                    sessionStorage.removeItem(this.sessionKey);
+                } catch (e) {
+                    console.error('Failed to destroy admin session:', e);
+                }
+            }
+
+            generateToken() {
+                return 'admin_' + Date.now() + '_' + Math.random().toString(36).substr(2, 16);
+            }
+
+            isAuthenticated() {
+                const session = this.getSession();
+                return session && this.isSessionValid(session);
+            }
+        }
+
+        // ============================================
+        // ENHANCED LIVENESS DETECTION SYSTEM
+        // ============================================
+        
+        class EnhancedLivenessDetector {
+            constructor() {
+                this.model = null;
+                this.canvas = document.getElementById('livenessCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.video = null;
+                this.isActive = false;
+                this.detectionInterval = null;
+                this.failureCount = 0;
+                this.maxFailures = 5;
+                
+                this.lastPositions = [];
+                this.eyeAspectRatios = [];
+                this.headPoses = [];
+                this.brightnessHistory = [];
+                this.textureHistory = [];
+                this.depthScores = [];
+                
+                this.motionThreshold = 1.5;
+                this.blinkThreshold = 0.25;
+                this.confidenceThreshold = 0.6;
+                
+                this.confidenceScore = 1.0;
+                this.lastChecks = {
+                    motion: true,
+                    brightness: true,
+                    texture: true,
+                    blinking: true,
+                    depth: true,
+                    headPose: true
+                };
+            }
+
+            async initialize() {
+                try {
+                    this.model = await blazeface.load();
+                    console.log('Enhanced liveness detection model loaded');
+                    return true;
+                } catch (error) {
+                    console.error('Failed to load liveness model:', error);
+                    return false;
+                }
+            }
+
+            async startDetection(videoElement) {
+                this.video = videoElement;
+                this.isActive = true;
+                this.failureCount = 0;
+                this.confidenceScore = 1.0;
+                
+                document.getElementById('livenessIndicator').style.display = 'block';
+                document.getElementById('confidenceScore').style.display = 'block';
+
+                this.detectionInterval = setInterval(() => {
+                    this.checkLiveness();
+                }, 2000);
+
+                setTimeout(() => this.checkLiveness(), 1000);
+            }
+
+            stopDetection() {
+                this.isActive = false;
+                if (this.detectionInterval) {
+                    clearInterval(this.detectionInterval);
+                }
+            }
+
+            async checkLiveness() {
+                if (!this.isActive || !this.video || !this.model) return;
+
+                try {
+                    const predictions = await this.model.estimateFaces(this.video, false);
+                    
+                    if (predictions.length === 0) {
+                        this.handleNoFaceDetected();
+                        return;
+                    }
+
+                    const face = predictions[0];
+                    const analysis = await this.analyzeFace(face);
+
+                    this.updateConfidenceScore(analysis);
+
+                    if (this.confidenceScore < this.confidenceThreshold) {
+                        this.failureCount++;
+                        const remaining = this.maxFailures - this.failureCount;
+                        this.updateIndicator('warning', `⚠️ Low Confidence (${remaining} attempts left)`);
+                        
+                        if (this.failureCount >= this.maxFailures) {
+                            await this.kickUser();
+                        }
+                    } else {
+                        this.failureCount = Math.max(0, this.failureCount - 0.5);
+                        this.updateIndicator('success', '🟢 Live Detection Active');
+                    }
+                } catch (error) {
+                    console.error('Liveness check error:', error);
+                }
+            }
+
+            async analyzeFace(face) {
+                const checks = {
+                    motion: await this.checkMotion(face),
+                    brightness: await this.checkBrightness(face),
+                    texture: await this.checkTexture(face),
+                    blinking: await this.checkEyeBlinking(face),
+                    depth: await this.checkDepthConsistency(face),
+                    headPose: await this.checkHeadPose(face)
+                };
+
+                this.lastChecks = checks;
+                return checks;
+            }
+
+            async checkMotion(face) {
+                const currentPos = {
+                    x: (face.topLeft[0] + face.bottomRight[0]) / 2,
+                    y: (face.topLeft[1] + face.bottomRight[1]) / 2
+                };
+
+                this.lastPositions.push(currentPos);
+                if (this.lastPositions.length > 15) {
+                    this.lastPositions.shift();
+                }
+
+                if (this.lastPositions.length < 5) return { passed: true, score: 1.0 };
+
+                const movements = this.lastPositions.map((pos, i) => {
+                    if (i === 0) return 0;
+                    const prev = this.lastPositions[i - 1];
+                    return Math.sqrt(
+                        Math.pow(pos.x - prev.x, 2) + 
+                        Math.pow(pos.y - prev.y, 2)
+                    );
+                });
+
+                const avgMovement = movements.reduce((a, b) => a + b, 0) / movements.length;
+                const variance = this.calculateVariance(movements);
+                
+                const score = Math.min(1.0, (avgMovement / 5) * 0.5 + (variance / 10) * 0.5);
+                return { 
+                    passed: avgMovement > this.motionThreshold || variance > 2, 
+                    score: score
+                };
+            }
+
+            async checkBrightness(face) {
+                if (!this.video) return { passed: true, score: 1.0 };
+
+                this.canvas.width = this.video.videoWidth;
+                this.canvas.height = this.video.videoHeight;
+                this.ctx.drawImage(this.video, 0, 0);
+
+                const x = Math.floor(face.topLeft[0]);
+                const y = Math.floor(face.topLeft[1]);
+                const width = Math.floor(face.bottomRight[0] - face.topLeft[0]);
+                const height = Math.floor(face.bottomRight[1] - face.topLeft[1]);
+
+                const imageData = this.ctx.getImageData(x, y, width, height);
+                const data = imageData.data;
+                
+                let brightness = 0;
+                for (let i = 0; i < data.length; i += 4) {
+                    brightness += (data[i] + data[i + 1] + data[i + 2]) / 3;
+                }
+                brightness /= (data.length / 4);
+
+                this.brightnessHistory.push(brightness);
+                if (this.brightnessHistory.length > 20) {
+                    this.brightnessHistory.shift();
+                }
+
+                if (this.brightnessHistory.length < 10) return { passed: true, score: 1.0 };
+
+                const variance = this.calculateVariance(this.brightnessHistory);
+                
+                const score = Math.min(1.0, variance / 50);
+                return { passed: variance > 8, score: score };
+            }
+
+            async checkTexture(face) {
+                if (!this.video) return { passed: true, score: 1.0 };
+
+                const x = Math.floor(face.topLeft[0]);
+                const y = Math.floor(face.topLeft[1]);
+                const width = Math.floor(face.bottomRight[0] - face.topLeft[0]);
+                const height = Math.floor(face.bottomRight[1] - face.topLeft[1]);
+
+                const imageData = this.ctx.getImageData(x, y, width, height);
+                const data = imageData.data;
+
+                let edgeCount = 0;
+                let highFreqCount = 0;
+                
+                for (let i = 0; i < data.length - 4; i += 4) {
+                    const diff = Math.abs(data[i] - data[i + 4]);
+                    if (diff > 25) edgeCount++;
+                    if (diff > 50) highFreqCount++;
+                }
+
+                const textureScore = edgeCount / (data.length / 4);
+                const highFreqRatio = highFreqCount / edgeCount || 0;
+                
+                this.textureHistory.push({ textureScore, highFreqRatio });
+                
+                if (this.textureHistory.length > 10) {
+                    this.textureHistory.shift();
+                }
+
+                if (this.textureHistory.length < 5) return { passed: true, score: 1.0 };
+
+                const avgTexture = this.textureHistory.reduce((a, b) => a + b.textureScore, 0) / this.textureHistory.length;
+                const textureVariance = this.calculateVariance(this.textureHistory.map(t => t.textureScore));
+                
+                const score = Math.min(1.0, avgTexture * 10 * (1 + textureVariance * 2));
+                return { passed: avgTexture > 0.04 && textureVariance > 0.001, score: score };
+            }
+
+            async checkEyeBlinking(face) {
+                const faceHeight = face.bottomRight[1] - face.topLeft[1];
+                const faceWidth = face.bottomRight[0] - face.topLeft[0];
+                
+                const eyeRegionY = face.topLeft[1] + faceHeight * 0.35;
+                const eyeRegionHeight = faceHeight * 0.15;
+                
+                const imageData = this.ctx.getImageData(
+                    Math.floor(face.topLeft[0]),
+                    Math.floor(eyeRegionY),
+                    Math.floor(faceWidth),
+                    Math.floor(eyeRegionHeight)
+                );
+                
+                const data = imageData.data;
+                let darkness = 0;
+                
+                for (let i = 0; i < data.length; i += 4) {
+                    darkness += (255 - ((data[i] + data[i + 1] + data[i + 2]) / 3));
+                }
+                
+                const eyeAspectRatio = darkness / (data.length / 4) / 255;
+                
+                this.eyeAspectRatios.push(eyeAspectRatio);
+                if (this.eyeAspectRatios.length > 30) {
+                    this.eyeAspectRatios.shift();
+                }
+
+                if (this.eyeAspectRatios.length < 15) return { passed: true, score: 1.0 };
+
+                let blinkCount = 0;
+                for (let i = 1; i < this.eyeAspectRatios.length; i++) {
+                    const drop = this.eyeAspectRatios[i - 1] - this.eyeAspectRatios[i];
+                    if (drop > this.blinkThreshold) {
+                        blinkCount++;
+                    }
+                }
+
+                const variance = this.calculateVariance(this.eyeAspectRatios);
+                
+                const score = Math.min(1.0, (blinkCount / 5) * 0.6 + (variance * 20) * 0.4);
+                return { passed: blinkCount > 0 || variance > 0.03, score: score };
+            }
+
+            async checkDepthConsistency(face) {
+                const width = face.bottomRight[0] - face.topLeft[0];
+                const height = face.bottomRight[1] - face.topLeft[1];
+                const aspectRatio = width / height;
+                
+                this.depthScores.push({ width, height, aspectRatio });
+                
+                if (this.depthScores.length > 10) {
+                    this.depthScores.shift();
+                }
+
+                if (this.depthScores.length < 5) return { passed: true, score: 1.0 };
+
+                const widthVariance = this.calculateVariance(this.depthScores.map(d => d.width));
+                const heightVariance = this.calculateVariance(this.depthScores.map(d => d.height));
+                
+                const totalVariance = widthVariance + heightVariance;
+                const score = Math.min(1.0, totalVariance / 100);
+                
+                return { passed: totalVariance > 20, score: score };
+            }
+
+            async checkHeadPose(face) {
+                const centerX = (face.topLeft[0] + face.bottomRight[0]) / 2;
+                const centerY = (face.topLeft[1] + face.bottomRight[1]) / 2;
+                
+                const normalizedX = centerX / this.video.videoWidth;
+                const normalizedY = centerY / this.video.videoHeight;
+                
+                const pose = {
+                    x: normalizedX,
+                    y: normalizedY,
+                    yaw: (normalizedX - 0.5) * 2,
+                    pitch: (normalizedY - 0.5) * 2
+                };
+                
+                this.headPoses.push(pose);
+                if (this.headPoses.length > 15) {
+                    this.headPoses.shift();
+                }
+
+                if (this.headPoses.length < 5) return { passed: true, score: 1.0 };
+
+                const yawVariance = this.calculateVariance(this.headPoses.map(p => p.yaw));
+                const pitchVariance = this.calculateVariance(this.headPoses.map(p => p.pitch));
+                
+                const totalVariance = yawVariance + pitchVariance;
+                
+                const score = Math.min(1.0, totalVariance * 50);
+                return { passed: totalVariance > 0.005, score: score };
+            }
+
+            updateConfidenceScore(analysis) {
+                const weights = {
+                    motion: 0.20,
+                    brightness: 0.15,
+                    texture: 0.20,
+                    blinking: 0.20,
+                    depth: 0.15,
+                    headPose: 0.10
+                };
+
+                let totalScore = 0;
+                let details = [];
+
+                for (const [check, result] of Object.entries(analysis)) {
+                    const weight = weights[check];
+                    const score = result.score || (result.passed ? 1.0 : 0.0);
+                    totalScore += score * weight;
+                    
+                    if (!result.passed) {
+                        details.push(check);
+                    }
+                }
+
+                this.confidenceScore = totalScore;
+                
+                this.updateConfidenceUI(totalScore, details);
+            }
+
+            updateConfidenceUI(score, failedChecks) {
+                const percentage = Math.round(score * 100);
+                const fill = document.getElementById('confidenceFill');
+                const value = document.getElementById('confidenceValue');
+                const details = document.getElementById('confidenceDetails');
+                
+                if (!fill || !value || !details) return;
+
+                value.textContent = percentage + '%';
+                fill.style.width = percentage + '%';
+                
+                if (score >= 0.8) {
+                    fill.className = 'confidence-fill';
+                    details.textContent = 'All checks passing';
+                } else if (score >= 0.6) {
+                    fill.className = 'confidence-fill medium';
+                    details.textContent = 'Monitoring: ' + (failedChecks.join(', ') || 'minor issues');
+                } else {
+                    fill.className = 'confidence-fill low';
+                    details.textContent = '⚠️ Failed: ' + failedChecks.join(', ');
+                }
+            }
+
+            calculateVariance(arr) {
+                if (arr.length === 0) return 0;
+                const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+                const variance = arr.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / arr.length;
+                return variance;
+            }
+
+            handleNoFaceDetected() {
+                this.failureCount++;
+                const remaining = this.maxFailures - this.failureCount;
+                this.updateIndicator('warning', `⚠️ No Face Detected (${remaining} attempts left)`);
+                this.updateConfidenceUI(0, ['no_face_detected']);
+                
+                if (this.failureCount >= this.maxFailures) {
+                    this.kickUser();
+                }
+            }
+
+            updateIndicator(status, text) {
+                const indicator = document.getElementById('livenessIndicator');
+                if (indicator) {
+                    indicator.textContent = text;
+                    indicator.className = 'liveness-indicator ' + (status === 'success' ? '' : status);
+                }
+            }
+
+            async kickUser() {
+                this.stopDetection();
+                
+                const isBanned = violationTracker.recordViolation('Fake video feed detected');
+                
+                if (isBanned) {
+                    const banData = violationTracker.checkBanStatus();
+                    document.getElementById('violationCount').textContent = banData.violationCount;
+                    document.getElementById('bannedOverlay').style.display = 'flex';
+                } else {
+                    document.getElementById('kickedOverlay').style.display = 'flex';
+                }
+                
+                if (zegoInstance) {
+                    setTimeout(() => {
+                        if (!isBanned) {
+                            window.location.reload();
+                        }
+                    }, 5000);
+                }
+            }
+        }
+
+        // ============================================
+        // GLOBAL VARIABLES
+        // ============================================
+        
+        let userName = '';
+        let livenessDetector = null;
+        let violationTracker = null;
+        let faceVerificationManager = null;
+        let adminManager = null;
+        let videoStream = null;
+        let zegoInstance = null;
+
+        // ============================================
+        // ADMIN UI FUNCTIONS
+        // ============================================
+        
+        function showAdminLogin() {
+            document.getElementById('adminLoginModal').style.display = 'flex';
+            document.getElementById('adminPassword').focus();
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').style.display = 'none';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminError').style.display = 'none';
+        }
+
+        async function adminLogin() {
+            const passwordInput = document.getElementById('adminPassword');
+            const errorDiv = document.getElementById('adminError');
+            
+            const password = passwordInput.value;
+            
+            if (!password) {
+                errorDiv.textContent = 'Please enter password';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            const isValid = await adminManager.verifyPassword(password);
+            
+            if (isValid) {
+                adminManager.createSession();
+                closeAdminLogin();
+                console.log('Admin logged in successfully');
+                openAdminPanel();
+            } else {
+                errorDiv.textContent = 'Invalid password';
+                errorDiv.style.display = 'block';
+                passwordInput.value = '';
+            }
+        }
+
+        function openAdminPanel() {
+            // Initialize violationTracker if not already done
+            if (!violationTracker) {
+                violationTracker = new ViolationTracker();
+                violationTracker.initialize().then(() => {
+                    console.log('ViolationTracker initialized for admin panel');
+                });
+            }
+            
+            document.getElementById('adminPanel').style.display = 'block';
+            document.getElementById('adminTrigger').style.display = 'block';
+            refreshAdminPanel();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        function adminLogout() {
+            adminManager.destroySession();
+            closeAdminPanel();
+            document.getElementById('adminTrigger').style.display = 'none';
+        }
+
+        function refreshAdminPanel() {
+            const bannedUsers = violationTracker.getAllBannedUsers();
+            
+            // Debug information in console
+            console.log('=== Admin Panel Debug ===');
+            console.log('Banned users found:', bannedUsers.length);
+            console.log('All violations:', violationTracker.violations);
+            console.log('Temp bans:', violationTracker.tempBans);
+            console.log('Max violations threshold:', violationTracker.maxViolations);
+            
+            // Update stats
+            const totalBans = bannedUsers.length;
+            const permanentBans = bannedUsers.filter(u => u.type === 'permanent').length;
+            const tempBans = bannedUsers.filter(u => u.type === 'temporary').length;
+            
+            document.getElementById('totalBansCount').textContent = totalBans;
+            document.getElementById('permanentBansCount').textContent = permanentBans;
+            document.getElementById('tempBansCount').textContent = tempBans;
+            
+            // Render banned users list
+            const listContainer = document.getElementById('bannedUsersList');
+            
+            if (bannedUsers.length === 0) {
+                // Check if there are violations but no bans yet
+                const totalViolations = Object.keys(violationTracker.violations).length;
+                
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <p><strong>No banned users</strong></p>
+                        ${totalViolations > 0 ? 
+                            `<p style="font-size: 13px; color: #666; margin-top: 10px;">
+                                Found ${totalViolations} device(s) with violations but none are banned yet.<br>
+                                Users are auto-banned after ${violationTracker.maxViolations} violations.
+                            </p>` : 
+                            '<p style="font-size: 13px; color: #666; margin-top: 10px;">No violations recorded yet.</p>'
+                        }
+                    </div>
+                `;
+                return;
+            }
+            
+            listContainer.innerHTML = bannedUsers.map(user => {
+                const isTemp = user.type === 'temporary';
+                const deviceIdShort = user.deviceId.substring(0, 16) + '...';
+                const banDate = new Date(user.timestamp).toLocaleString();
+                
+                let timeInfo = '';
+                if (isTemp) {
+                    const hoursRemaining = Math.ceil(user.remainingTime / (60 * 60 * 1000));
+                    timeInfo = `Expires in ${hoursRemaining}h`;
+                } else {
+                    timeInfo = 'Permanent';
+                }
+                
+                return `
+                    <div class="banned-user-card ${isTemp ? 'temp-ban' : ''}">
+                        <div class="user-card-header">
+                            <div class="device-id" title="${user.deviceId}">${deviceIdShort}</div>
+                            <div class="ban-badge ${isTemp ? 'temp' : ''}">${isTemp ? 'TEMP BAN' : 'PERMANENT'}</div>
+                        </div>
+                        <div class="user-card-info">
+                            <div class="info-item">
+                                <span class="label">Violations</span>
+                                <span class="value">${user.violationCount || 0}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Ban Date</span>
+                                <span class="value">${banDate}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Status</span>
+                                <span class="value">${timeInfo}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Reason</span>
+                                <span class="value">${user.reason || 'Policy violation'}</span>
+                            </div>
+                        </div>
+                        <div class="user-card-actions">
+                            <button class="admin-btn unban" onclick="unbanUser('${user.deviceId}')">
+                                ✓ Unban
+                            </button>
+                            <button class="admin-btn reset" onclick="resetViolations('${user.deviceId}')">
+                                🔄 Reset Count
+                            </button>
+                            ${!isTemp ? `<button class="admin-btn temp-ban" onclick="convertToTempBan('${user.deviceId}')">⏱️ Convert to 24h</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showAdminSuccess(message) {
+            const successDiv = document.getElementById('adminSuccessMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function unbanUser(deviceId) {
+            if (confirm('Are you sure you want to unban this user? They will be able to join calls again.')) {
+                const success = violationTracker.removeBan(deviceId);
+                if (success) {
+                    violationTracker.clearViolations(deviceId);
+                    showAdminSuccess('✓ User unbanned successfully');
+                    refreshAdminPanel();
+                } else {
+                    alert('Failed to unban user');
+                }
+            }
+        }
+
+        function resetViolations(deviceId) {
+            if (confirm('Reset violation count for this user? This will keep the ban but reset their violation counter.')) {
+                const success = violationTracker.resetViolationCount(deviceId);
+                if (success) {
+                    showAdminSuccess('✓ Violation count reset');
+                    refreshAdminPanel();
+                } else {
+                    alert('Failed to reset violations');
+                }
+            }
+        }
+
+        function convertToTempBan(deviceId) {
+            if (confirm('Convert this permanent ban to a 24-hour temporary ban?')) {
+                violationTracker.removeBan(deviceId);
+                violationTracker.applyTempBan(deviceId, 24);
+                showAdminSuccess('✓ Converted to 24-hour temporary ban');
+                refreshAdminPanel();
+            }
+        }
+
+        function viewAllData() {
+            console.log('viewAllData called');
+            
+            const debugOutput = document.getElementById('debugOutput');
+            
+            // Load violations directly from localStorage
+            let violations = {};
+            try {
+                const storedViolations = localStorage.getItem('vc_violations');
+                if (storedViolations) {
+                    violations = JSON.parse(storedViolations);
+                    console.log('Loaded violations from localStorage:', violations);
+                } else {
+                    console.log('No violations found in localStorage');
+                }
+            } catch (e) {
+                console.error('Error loading violations:', e);
+                alert('Error loading violation data. Check console for details.');
+                return;
+            }
+            
+            const maxViolations = 3; // Standard threshold
+            
+            let output = '<div style="background: white; padding: 20px; border-radius: 8px;">';
+            
+            // Summary stats
+            output += '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">';
+            output += `<div style="background: #e3f2fd; padding: 15px; border-radius: 8px; text-align: center;">
+                <div style="font-size: 24px; font-weight: bold; color: #1976d2;">${Object.keys(violations).length}</div>
+                <div style="font-size: 12px; color: #666;">Total Devices</div>
+            </div>`;
+            output += `<div style="background: #ffebee; padding: 15px; border-radius: 8px; text-align: center;">
+                <div style="font-size: 24px; font-weight: bold; color: #d32f2f;">${Object.values(violations).filter(v => v.count >= maxViolations).length}</div>
+                <div style="font-size: 12px; color: #666;">Banned (≥3)</div>
+            </div>`;
+            output += `<div style="background: #fff3e0; padding: 15px; border-radius: 8px; text-align: center;">
+                <div style="font-size: 24px; font-weight: bold; color: #f57c00;">${Object.values(violations).filter(v => v.count < maxViolations && v.count > 0).length}</div>
+                <div style="font-size: 12px; color: #666;">At Risk (1-2)</div>
+            </div>`;
+            output += '</div>';
+            
+            // Table view
+            output += '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
+            output += `<thead style="background: #667eea; color: white;">
+                <tr>
+                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">#</th>
+                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Device ID</th>
+                    <th style="padding: 10px; text-align: center; border: 1px solid #ddd;">Violations</th>
+                    <th style="padding: 10px; text-align: center; border: 1px solid #ddd;">Status</th>
+                    <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">First/Last Violation</th>
+                    <th style="padding: 10px; text-align: center; border: 1px solid #ddd;">Actions</th>
+                </tr>
+            </thead><tbody>`;
+            
+            const deviceIds = Object.keys(violations);
+            
+            if (deviceIds.length === 0) {
+                output += '<tr><td colspan="6" style="padding: 20px; text-align: center; color: #999;"><strong>No violations recorded yet</strong><br><br>Violations will appear here when users trigger the liveness detection system.</td></tr>';
+            } else {
+                deviceIds.forEach((deviceId, index) => {
+                    const v = violations[deviceId];
+                    const isBanned = v.count >= maxViolations;
+                    const rowColor = isBanned ? '#ffebee' : (v.count >= 2 ? '#fff3e0' : 'white');
+                    
+                    output += `<tr style="background: ${rowColor};">`;
+                    output += `<td style="padding: 8px; border: 1px solid #ddd;">${index + 1}</td>`;
+                    output += `<td style="padding: 8px; border: 1px solid #ddd; font-family: monospace; font-size: 10px;" title="${deviceId}">${deviceId.substring(0, 20)}...</td>`;
+                    output += `<td style="padding: 8px; border: 1px solid #ddd; text-align: center; font-weight: bold; color: ${isBanned ? '#d32f2f' : '#666'};">${v.count} / ${maxViolations}</td>`;
+                    output += `<td style="padding: 8px; border: 1px solid #ddd; text-align: center;">
+                        <span style="padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; background: ${isBanned ? '#d32f2f' : v.count >= 2 ? '#ff9800' : '#4caf50'}; color: white;">
+                            ${isBanned ? '🚫 BANNED' : v.count >= 2 ? '⚠️ WARNING' : '✓ OK'}
+                        </span>
+                    </td>`;
+                    output += `<td style="padding: 8px; border: 1px solid #ddd; font-size: 10px;">
+                        <div>First: ${new Date(v.firstViolation).toLocaleString()}</div>
+                        <div>Last: ${new Date(v.lastViolation).toLocaleString()}</div>
+                    </td>`;
+                    output += `<td style="padding: 8px; border: 1px solid #ddd; text-align: center;">`;
+                    
+                    if (isBanned) {
+                        output += `<button onclick="quickUnban('${deviceId}')" style="padding: 6px 12px; background: #4caf50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; margin: 2px;">✓ Unban</button>`;
+                    }
+                    output += `<button onclick="quickResetCount('${deviceId}')" style="padding: 6px 12px; background: #ff9800; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; margin: 2px;">🔄 Reset</button>`;
+                    output += `<button onclick="quickDeleteViolation('${deviceId}')" style="padding: 6px 12px; background: #d32f2f; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; margin: 2px;">🗑️ Delete</button>`;
+                    
+                    output += `</td></tr>`;
+                });
+            }
+            
+            output += '</tbody></table>';
+            output += '</div>';
+            
+            debugOutput.innerHTML = output;
+            debugOutput.style.display = 'block';
+        }
+
+        function quickUnban(deviceId) {
+            if (confirm(`Unban device: ${deviceId.substring(0, 20)}...?\n\nThis will:\n✓ Remove the ban\n✓ Clear all violations\n✓ Allow user to join immediately`)) {
+                try {
+                    // Remove from violations
+                    const violations = JSON.parse(localStorage.getItem('vc_violations') || '{}');
+                    if (violations[deviceId]) {
+                        delete violations[deviceId];
+                        localStorage.setItem('vc_violations', JSON.stringify(violations));
+                    }
+                    
+                    // Remove permanent ban if it matches
+                    const banData = localStorage.getItem('vc_permanent_ban');
+                    if (banData) {
+                        const ban = JSON.parse(banData);
+                        if (ban.deviceId === deviceId) {
+                            localStorage.removeItem('vc_permanent_ban');
+                        }
+                    }
+                    
+                    // Remove temp ban if exists
+                    const tempBans = JSON.parse(localStorage.getItem('vc_temp_bans') || '{}');
+                    if (tempBans[deviceId]) {
+                        delete tempBans[deviceId];
+                        localStorage.setItem('vc_temp_bans', JSON.stringify(tempBans));
+                    }
+                    
+                    showAdminSuccess('✓ User unbanned successfully!');
+                    viewAllData(); // Refresh the table
+                    if (violationTracker) refreshAdminPanel(); // Refresh main panel if available
+                } catch (e) {
+                    alert('Error unbanning user: ' + e.message);
+                    console.error(e);
+                }
+            }
+        }
+
+        function quickResetCount(deviceId) {
+            if (confirm(`Reset violation count for: ${deviceId.substring(0, 20)}...?\n\nThis will:\n✓ Set violations to 0\n✓ Keep violation history\n✓ Remove ban if present`)) {
+                try {
+                    const violations = JSON.parse(localStorage.getItem('vc_violations') || '{}');
+                    if (violations[deviceId]) {
+                        violations[deviceId].count = 0;
+                        localStorage.setItem('vc_violations', JSON.stringify(violations));
+                    }
+                    
+                    // Remove bans
+                    const banData = localStorage.getItem('vc_permanent_ban');
+                    if (banData) {
+                        const ban = JSON.parse(banData);
+                        if (ban.deviceId === deviceId) {
+                            localStorage.removeItem('vc_permanent_ban');
+                        }
+                    }
+                    
+                    showAdminSuccess('✓ Violation count reset!');
+                    viewAllData();
+                    if (violationTracker) refreshAdminPanel();
+                } catch (e) {
+                    alert('Error resetting count: ' + e.message);
+                    console.error(e);
+                }
+            }
+        }
+
+        function quickDeleteViolation(deviceId) {
+            if (confirm(`PERMANENTLY DELETE all violation data for: ${deviceId.substring(0, 20)}...?\n\n⚠️ This action cannot be undone!\n\nThis will:\n✓ Remove all violation records\n✓ Remove any bans\n✓ Complete fresh start`)) {
+                try {
+                    // Delete from violations
+                    const violations = JSON.parse(localStorage.getItem('vc_violations') || '{}');
+                    if (violations[deviceId]) {
+                        delete violations[deviceId];
+                        localStorage.setItem('vc_violations', JSON.stringify(violations));
+                    }
+                    
+                    // Remove permanent ban
+                    const banData = localStorage.getItem('vc_permanent_ban');
+                    if (banData) {
+                        const ban = JSON.parse(banData);
+                        if (ban.deviceId === deviceId) {
+                            localStorage.removeItem('vc_permanent_ban');
+                        }
+                    }
+                    
+                    // Remove temp ban
+                    const tempBans = JSON.parse(localStorage.getItem('vc_temp_bans') || '{}');
+                    if (tempBans[deviceId]) {
+                        delete tempBans[deviceId];
+                        localStorage.setItem('vc_temp_bans', JSON.stringify(tempBans));
+                    }
+                    
+                    showAdminSuccess('✓ Violation data deleted!');
+                    viewAllData();
+                    if (violationTracker) refreshAdminPanel();
+                } catch (e) {
+                    alert('Error deleting violation: ' + e.message);
+                    console.error(e);
+                }
+            }
+        }
+
+        function viewRawData() {
+            const debugOutput = document.getElementById('debugOutput');
+            const data = {
+                violations: localStorage.getItem('vc_violations'),
+                permanentBan: localStorage.getItem('vc_permanent_ban'),
+                tempBans: localStorage.getItem('vc_temp_bans')
+            };
+            
+            let output = '<div style="background: white; padding: 20px; border-radius: 8px;">';
+            output += '<h4 style="margin-bottom: 15px; color: #667eea;">📄 Raw LocalStorage Data (JSON)</h4>';
+            
+            output += '<div style="margin-bottom: 20px;">';
+            output += '<strong style="color: #333;">vc_violations:</strong><br>';
+            output += '<pre style="background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 11px;">';
+            output += data.violations ? JSON.stringify(JSON.parse(data.violations), null, 2) : 'No data';
+            output += '</pre></div>';
+            
+            output += '<div style="margin-bottom: 20px;">';
+            output += '<strong style="color: #333;">vc_permanent_ban:</strong><br>';
+            output += '<pre style="background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 11px;">';
+            output += data.permanentBan ? JSON.stringify(JSON.parse(data.permanentBan), null, 2) : 'No data';
+            output += '</pre></div>';
+            
+            output += '<div style="margin-bottom: 20px;">';
+            output += '<strong style="color: #333;">vc_temp_bans:</strong><br>';
+            output += '<pre style="background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 11px;">';
+            output += data.tempBans ? JSON.stringify(JSON.parse(data.tempBans), null, 2) : 'No data';
+            output += '</pre></div>';
+            
+            output += '</div>';
+            
+            debugOutput.innerHTML = output;
+            debugOutput.style.display = 'block';
+        }
+
+        function viewViolationDetails() {
+            console.log('viewViolationDetails called');
+            
+            const debugOutput = document.getElementById('debugOutput');
+            
+            // Load violations directly from localStorage
+            let violations = {};
+            try {
+                const storedViolations = localStorage.getItem('vc_violations');
+                if (storedViolations) {
+                    violations = JSON.parse(storedViolations);
+                }
+            } catch (e) {
+                console.error('Error loading violations:', e);
+                alert('Error loading violation data.');
+                return;
+            }
+            
+            const maxViolations = 3;
+            
+            let output = '<strong>All Devices with Violations:</strong><br><br>';
+            
+            const deviceIds = Object.keys(violations);
+            
+            if (deviceIds.length === 0) {
+                output += '<em>No violations recorded</em>';
+            } else {
+                deviceIds.forEach((deviceId, index) => {
+                    const v = violations[deviceId];
+                    const isBanned = v.count >= maxViolations;
+                    
+                    output += `<div style="border: 2px solid ${isBanned ? '#d32f2f' : '#999'}; padding: 10px; margin-bottom: 10px; border-radius: 4px; background: ${isBanned ? '#ffebee' : 'white'};">`;
+                    output += `<strong>Device ${index + 1}:</strong> ${deviceId.substring(0, 20)}...<br>`;
+                    output += `<strong>Violations:</strong> ${v.count} / ${maxViolations} ${isBanned ? '<span style="color: red; font-weight: bold;">(BANNED)</span>' : ''}<br>`;
+                    output += `<strong>First:</strong> ${new Date(v.firstViolation).toLocaleString()}<br>`;
+                    output += `<strong>Last:</strong> ${new Date(v.lastViolation).toLocaleString()}<br>`;
+                    output += `<strong>Sessions:</strong> ${v.sessions.length}<br>`;
+                    
+                    if (!isBanned && v.count < maxViolations) {
+                        output += `<button class="admin-btn temp-ban" onclick="manualBanDevice('${deviceId}')" style="margin-top: 10px; width: 100%;">Ban This Device Now</button>`;
+                    } else if (isBanned) {
+                        output += `<button class="admin-btn unban" onclick="quickUnban('${deviceId}')" style="margin-top: 10px; width: 100%;">✓ Unban This Device</button>`;
+                    }
+                    
+                    output += '</div>';
+                });
+            }
+            
+            debugOutput.innerHTML = output;
+            debugOutput.style.display = 'block';
+        }
+
+        function manualBanDevice(deviceId) {
+            if (confirm(`Manually ban device: ${deviceId.substring(0, 20)}...?\n\nThis will set their violation count to 3 (max) and ban them.`)) {
+                try {
+                    const violations = JSON.parse(localStorage.getItem('vc_violations') || '{}');
+                    
+                    if (!violations[deviceId]) {
+                        violations[deviceId] = {
+                            count: 0,
+                            sessions: [],
+                            firstViolation: Date.now()
+                        };
+                    }
+                    
+                    violations[deviceId].count = 3; // Set to max
+                    violations[deviceId].lastViolation = Date.now();
+                    localStorage.setItem('vc_violations', JSON.stringify(violations));
+                    
+                    showAdminSuccess('✓ Device banned manually');
+                    viewViolationDetails(); // Refresh
+                    if (violationTracker) refreshAdminPanel();
+                } catch (e) {
+                    alert('Error banning device: ' + e.message);
+                    console.error(e);
+                }
+            }
+        }
+
+
+
+        // ============================================
+        // FACE CAPTURE FLOW
+        // ============================================
+
+        async function startFaceCapture(name) {
+            return new Promise(async (resolve, reject) => {
+                const modal = document.getElementById('faceCaptureModal');
+                const video = document.getElementById('captureVideo');
+                const canvas = document.getElementById('captureCanvas');
+                const statusDiv = document.getElementById('captureStatus');
+                const progressBar = document.getElementById('captureProgressBar');
+                const instructions = document.getElementById('captureInstructions');
+
+                modal.style.display = 'flex';
+
+                try {
+                    // Initialize face verification manager
+                    faceVerificationManager = new FaceVerificationManager();
+                    
+                    statusDiv.className = 'capture-status loading';
+                    statusDiv.textContent = 'Loading AI models...';
+                    progressBar.style.width = '20%';
+
+                    const initialized = await faceVerificationManager.initialize();
+                    if (!initialized) {
+                        throw new Error('Failed to initialize face verification');
+                    }
+
+                    progressBar.style.width = '40%';
+                    statusDiv.textContent = 'Starting camera...';
+
+                    // Get camera stream
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 },
+                            facingMode: 'user'
+                        } 
+                    });
+                    
+                    video.srcObject = stream;
+                    await video.play();
+
+                    progressBar.style.width = '60%';
+                    statusDiv.className = 'capture-status loading';
+                    statusDiv.textContent = 'Position your face in the center...';
+                    instructions.textContent = 'Look directly at the camera and hold still';
+
+                    // Wait for video to be ready
+                    await new Promise(r => setTimeout(r, 1000));
+
+                    progressBar.style.width = '80%';
+                    statusDiv.textContent = 'Capturing your face...';
+
+                    // Capture face
+                    const result = await faceVerificationManager.captureFaceFromLogin(video);
+
+                    progressBar.style.width = '100%';
+                    statusDiv.className = 'capture-status success';
+                    statusDiv.textContent = '✓ Face captured successfully!';
+                    instructions.textContent = 'Identity registered. Joining call...';
+
+                    // Stop camera
+                    stream.getTracks().forEach(track => track.stop());
+
+                    // Wait a moment to show success
+                    await new Promise(r => setTimeout(r, 1500));
+
+                    modal.style.display = 'none';
+                    resolve(true);
+
+                } catch (error) {
+                    console.error('Face capture error:', error);
+                    
+                    statusDiv.className = 'capture-status error';
+                    statusDiv.textContent = '❌ ' + error.message;
+                    instructions.textContent = 'Please try again';
+                    
+                    // Stop camera if running
+                    if (video.srcObject) {
+                        video.srcObject.getTracks().forEach(track => track.stop());
+                    }
+
+                    setTimeout(() => {
+                        modal.style.display = 'none';
+                        reject(error);
+                    }, 3000);
+                }
+            });
+        }
+
+        // ============================================
+        // IDENTITY MISMATCH KICK FUNCTION
+        // ============================================
+
+        function kickUserForIdentityMismatch() {
+            console.error('KICKING USER - Identity Mismatch');
+            
+            // Stop both detection systems
+            if (livenessDetector) {
+                livenessDetector.stopDetection();
+            }
+            if (faceVerificationManager) {
+                faceVerificationManager.stopVerification();
+            }
+
+            // Record violation with specific reason
+            const isBanned = violationTracker.recordViolation('Identity mismatch - different person detected');
+            
+            if (isBanned) {
+                const banData = violationTracker.checkBanStatus();
+                document.getElementById('violationCount').textContent = banData.violationCount;
+                document.getElementById('bannedOverlay').style.display = 'flex';
+            } else {
+                document.getElementById('kickedOverlay').style.display = 'flex';
+            }
+            
+            // Disconnect from call
+            if (zegoInstance) {
+                setTimeout(() => {
+                    if (!isBanned) {
+                        window.location.reload();
+                    }
+                }, 5000);
+            }
+        }
+
+        // ============================================
+        // LOGIN FUNCTIONS
+        // ============================================
+        
+        function googleLogin() {
+            const googleName = 'Google User ' + Math.floor(Math.random() * 1000);
+            userName = googleName;
+            manualLogin();
+        }
+
+        async function manualLogin() {
+            const nameInput = document.getElementById('nameInput');
+            const nameError = document.getElementById('nameError');
+            const joinBtn = document.getElementById('joinBtn');
+            
+            // Get name from input or use existing userName (for Google login)
+            if (!userName) {
+                if (!nameInput.value.trim()) {
+                    nameError.style.display = 'block';
+                    nameInput.style.borderColor = '#d32f2f';
+                    return;
+                }
+                userName = nameInput.value.trim();
+            }
+
+            nameError.style.display = 'none';
+            nameInput.style.borderColor = '#e0e0e0';
+            
+            // Disable button
+            joinBtn.disabled = true;
+            joinBtn.textContent = 'Initializing...';
+
+            try {
+                // Start face capture process
+                await startFaceCapture(userName);
+                
+                // Face captured successfully, proceed to video call
+                initializeVideoCall(userName);
+            } catch (error) {
+                console.error('Login failed:', error);
+                alert('Face verification failed. Please try again.');
+                joinBtn.disabled = false;
+                joinBtn.textContent = 'Join Video Call';
+            }
+        }
+
+        function getUrlParams(url) {
+            let urlStr = url.split('?')[1];
+            const urlSearchParams = new URLSearchParams(urlStr);
+            const result = Object.fromEntries(urlSearchParams.entries());
+            return result;
+        }
+
+        // ============================================
+        // MAIN INITIALIZATION
+        // ============================================
+        
+        async function initializeVideoCall(name) {
+            violationTracker = new ViolationTracker();
+            const banStatus = await violationTracker.initialize();
+            
+            if (banStatus) {
+                if (banStatus.type === 'temporary') {
+                    const hoursRemaining = Math.ceil(banStatus.remainingTime / (60 * 60 * 1000));
+                    alert(`You are temporarily banned for ${hoursRemaining} more hours.`);
+                }
+                document.getElementById('violationCount').textContent = banStatus.violationCount;
+                document.getElementById('bannedOverlay').style.display = 'flex';
+                return;
+            }
+
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('videoCallContainer').style.display = 'block';
+            
+            const userInfo = document.getElementById('userInfo');
+            userInfo.textContent = 'Logged in as: ' + name;
+            userInfo.style.display = 'block';
+
+            // Initialize liveness detector
+            livenessDetector = new EnhancedLivenessDetector();
+            await livenessDetector.initialize();
+
+            const roomID = getUrlParams(window.location.href)['roomID'] || (Math.floor(Math.random() * 10000) + "");
+            const userID = Math.floor(Math.random() * 10000) + "";
+            const appID = 718124514;
+            const serverSecret = "dc53d67c6b137fb20edc0b8f6f88afbe";
+            const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(appID, serverSecret, roomID, userID, name);
+
+            const zp = ZegoUIKitPrebuilt.create(kitToken);
+            zegoInstance = zp;
+            
+            zp.joinRoom({
+                container: document.querySelector("#videoCallContainer"),
+                sharedLinks: [{
+                    name: 'Personal link',
+                    url: window.location.protocol + '//' + window.location.host + window.location.pathname + '?roomID=' + roomID,
+                }],
+                scenario: {
+                    mode: ZegoUIKitPrebuilt.VideoConference,
+                },
+                turnOnMicrophoneWhenJoining: true,
+                turnOnCameraWhenJoining: true,
+                showMyCameraToggleButton: true,
+                showMyMicrophoneToggleButton: true,
+                showAudioVideoSettingsButton: true,
+                showScreenSharingButton: true,
+                showTextChat: true,
+                showUserList: true,
+                maxUsers: 50,
+                layout: "Auto",
+                showLayoutButton: true,
+                onJoinRoom: () => {
+                    console.log('Joined room, starting security systems');
+                    setTimeout(() => {
+                        startSecurityMonitoring();
+                    }, 2000);
+                }
+            });
+        }
+
+        async function startSecurityMonitoring() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                videoStream = stream;
+                
+                const videoElement = document.createElement('video');
+                videoElement.srcObject = stream;
+                videoElement.autoplay = true;
+                videoElement.style.display = 'none';
+                document.body.appendChild(videoElement);
+
+                videoElement.addEventListener('loadeddata', () => {
+                    console.log('Video stream ready, starting monitoring systems');
+                    
+                    // Start liveness detection
+                    if (livenessDetector) {
+                        livenessDetector.startDetection(videoElement);
+                    }
+
+                    // Start face verification
+                    if (faceVerificationManager && faceVerificationManager.referenceDescriptor) {
+                        faceVerificationManager.startVerification(videoElement);
+                        console.log('Face verification activated with thresholds:', faceVerificationManager.getVerificationStatus().thresholds);
+                    } else {
+                        console.warn('Face verification not available - no reference face');
+                    }
+                });
+            } catch (error) {
+                console.error('Failed to access camera for monitoring:', error);
+            }
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Initialize admin manager
+            adminManager = new AdminManager();
+            const isAdminAuthenticated = await adminManager.initialize();
+            
+            if (isAdminAuthenticated) {
+                document.getElementById('adminTrigger').style.display = 'block';
+            }
+
+            // Login form event listeners
+            document.getElementById('nameInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    manualLogin();
+                }
+            });
+
+            document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    adminLogin();
+                }
+            });
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (livenessDetector) {
+                livenessDetector.stopDetection();
+            }
+            if (faceVerificationManager) {
+                faceVerificationManager.stopVerification();
+            }
+        });
+    </script>
+</body>
+</html>
